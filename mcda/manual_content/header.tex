@@ -1,0 +1,32 @@
+\usepackage{lmodern}
+\usepackage{amsmath,booktabs,longtable,xurl,makeidx}
+\makeindex
+\usepackage{xcolor}
+\definecolor{bookblue}{RGB}{35,63,83}
+\definecolor{codeoption}{RGB}{0,93,117}
+\definecolor{codestring}{RGB}{43,103,60}
+\definecolor{codecomment}{RGB}{92,98,105}
+\usepackage{textcomp}
+\lstdefinelanguage{sh}{
+  sensitive=true,
+  alsoletter={-},
+  morekeywords=[1]{mcda,ep,cd,python,pytest,git},
+  morekeywords=[2]{-C,-m,-q,--description,--type,--direction,--unit,--parent,--confidence,--source,--comment,--method,--role,--weights-from,--perf-from,--thresholds-from,--lambda,--q,--p,--v,--no-veto,--participant,--id,--criteria,--results,--output,--output-dir,--pdf,--sources-only,--with-edsl,--check},
+  morecomment=[l]{\#},
+  morestring=[b]',
+  morestring=[b]"
+}
+\AtBeginDocument{\hypersetup{colorlinks=true,linkcolor=bookblue,urlcolor=bookblue,citecolor=bookblue}}
+\lstset{basicstyle=\ttfamily\small,keywordstyle=[1]\color{bookblue}\bfseries,keywordstyle=[2]\color{codeoption},stringstyle=\color{codestring},commentstyle=\color{codecomment}\itshape,upquote=true,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{black!20},xleftmargin=0.5em,xrightmargin=0.5em}
+\setlength{\emergencystretch}{3em}
+\linespread{1.06}
+\makeatletter
+\renewcommand{\maketitle}{\begin{titlepage}\raggedright
+{\small\scshape MCDA companion book\par}\vspace{2.0cm}
+{\color{bookblue}\rule{\linewidth}{1pt}\par}\vspace{0.6cm}
+{\color{bookblue}\fontsize{34}{40}\selectfont\@title\par}
+\vfill{\@date\par}\vspace{0.5cm}
+{\small Concepts, methods, and reproducible workflows.\\[0.4em]
+Includes worked examples, mathematical checks, and an agent-readable companion.\par}
+\end{titlepage}}
+\makeatother

@@ -1,0 +1,26 @@
+{
+  "fictional": true,
+  "provenance": "Authored native Results answers; never inferred.",
+  "criteria": [
+    "space_quality",
+    "lease_flexibility"
+  ],
+  "answers": {
+    "downtown_loft": {
+      "space_quality": 92,
+      "lease_flexibility": 55
+    },
+    "midtown_suite": {
+      "space_quality": 80,
+      "lease_flexibility": 70
+    },
+    "suburban_campus": {
+      "space_quality": 72,
+      "lease_flexibility": 88
+    },
+    "current_office": {
+      "space_quality": 68,
+      "lease_flexibility": 45
+    }
+  }
+}

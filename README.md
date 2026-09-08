@@ -95,6 +95,17 @@ events are retained under `.mcda/analysis_selections/`.
 
 ## Installation
 
+The companion book, **MCDA: Multiple-Criteria Decision Analysis in Practice**,
+teaches the methods and software workflow through reproducible worked examples.
+It includes Markdown and PDF editions and auditable numerical artifacts:
+
+```bash
+mcda docs manual --output-dir build/mcda-manual --pdf
+```
+
+See [book build instructions](docs/manual.md) for offline, source-only, and
+optional native EDSL modes. Each build requires a new output directory.
+
 From this repository:
 
 ```bash

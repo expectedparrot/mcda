@@ -1,0 +1,10 @@
+{
+  "fictional": true,
+  "origin": "Authored office example preserved from examples/office_lease_demo.py; listings are authoritative.",
+  "cost": "Simplified common fictional annual occupancy quote; no market observations.",
+  "commute": "Authored mean one-way minutes for a fixed fictional workforce.",
+  "quality_and_flexibility": "Authored interval-score judgments under explicit teaching rubrics.",
+  "weights": "Authored direct allocations; not a completed real swing workshop.",
+  "thresholds": "Authored constant discrimination and opposition thresholds.",
+  "confidence": "Equal aggregation coefficients of 1; not inverse variances."
+}

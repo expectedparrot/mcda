@@ -24,3 +24,9 @@ mcda = "mcda.cli:main"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.setuptools.packages.find]
+include = ["mcda*"]
+
+[tool.setuptools.package-data]
+mcda = ["manual_content/*.md", "manual_content/*.tex", "manual_content/*.bib", "manual_content/chapters/*.md", "manual_content/fixtures/*"]

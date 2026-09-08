@@ -1,0 +1,120 @@
+{
+  "participants": {
+    "alice": "Alice Rivera",
+    "bob": "Bob Chen",
+    "carol": "Carol Singh"
+  },
+  "alternatives": {
+    "downtown_loft": [
+      "Downtown Loft",
+      "candidate"
+    ],
+    "midtown_suite": [
+      "Midtown Suite",
+      "candidate"
+    ],
+    "suburban_campus": [
+      "Suburban Campus",
+      "candidate"
+    ],
+    "current_office": [
+      "Current Office",
+      "reference"
+    ]
+  },
+  "criteria": {
+    "annual_cost": {
+      "name": "Annual cost",
+      "direction": "min",
+      "unit": "thousands USD per year"
+    },
+    "commute_time": {
+      "name": "Commute time",
+      "direction": "min",
+      "unit": "average minutes"
+    },
+    "space_quality": {
+      "name": "Space quality",
+      "direction": "max",
+      "unit": "score 0-100"
+    },
+    "lease_flexibility": {
+      "name": "Lease flexibility",
+      "direction": "max",
+      "unit": "score 0-100"
+    }
+  },
+  "weights": {
+    "alice": {
+      "financial": 30,
+      "commute_time": 25,
+      "space_quality": 30,
+      "lease_flexibility": 15,
+      "annual_cost": 1
+    },
+    "bob": {
+      "financial": 20,
+      "commute_time": 35,
+      "space_quality": 30,
+      "lease_flexibility": 15,
+      "annual_cost": 1
+    },
+    "carol": {
+      "financial": 40,
+      "commute_time": 20,
+      "space_quality": 25,
+      "lease_flexibility": 15,
+      "annual_cost": 1
+    }
+  },
+  "thresholds": {
+    "annual_cost": {
+      "q": 25,
+      "p": 75,
+      "v": 175
+    },
+    "commute_time": {
+      "q": 3,
+      "p": 8,
+      "v": 20
+    },
+    "space_quality": {
+      "q": 5,
+      "p": 15,
+      "v": 35
+    },
+    "lease_flexibility": {
+      "q": 5,
+      "p": 15,
+      "v": null
+    }
+  },
+  "performance": {
+    "downtown_loft": {
+      "annual_cost": 620,
+      "commute_time": 28,
+      "space_quality": 92,
+      "lease_flexibility": 55
+    },
+    "midtown_suite": {
+      "annual_cost": 500,
+      "commute_time": 35,
+      "space_quality": 80,
+      "lease_flexibility": 70
+    },
+    "suburban_campus": {
+      "annual_cost": 390,
+      "commute_time": 52,
+      "space_quality": 72,
+      "lease_flexibility": 88
+    },
+    "current_office": {
+      "annual_cost": 540,
+      "commute_time": 38,
+      "space_quality": 68,
+      "lease_flexibility": 45
+    }
+  },
+  "fictional": true,
+  "edition": "2026-09-first-working-edition"
+}
