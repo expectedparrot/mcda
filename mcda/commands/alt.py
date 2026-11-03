@@ -37,8 +37,45 @@ def list_cmd(ctx: typer.Context, type_: str = typer.Option("all", "--type")) -> 
 
 
 @app.command("show")
-def show(ctx: typer.Context, alt_id: str) -> None:
-    output(ctx, read_entity(ctx_project(ctx), "alternatives", alt_id))
+def show(ctx: typer.Context, alt_id: str, include_meta: bool = typer.Option(False, "--include-meta")) -> None:
+    data = read_entity(ctx_project(ctx), "alternatives", alt_id)
+    if not include_meta:
+        data.pop("meta", None)
+    output(ctx, data)
+
+
+@app.command("set-meta")
+def set_meta(
+    ctx: typer.Context, alt_id: str,
+    key: str = typer.Option(..., "--key"), value: str = typer.Option(..., "--value"),
+    type_: str = typer.Option("string", "--type"), source: str = typer.Option("", "--source"),
+) -> None:
+    import json
+    from mcda.core.ids import validate_id
+    from mcda.core.errors import UserError
+
+    validate_id(key, "metadata key")
+    kinds = {"string": str, "int": int, "float": float, "bool": None, "json": None}
+    if type_ not in kinds:
+        raise UserError("Unsupported metadata type.", {"type": type_, "accepted": sorted(kinds)})
+    try:
+        if type_ == "bool":
+            lowered = value.lower()
+            if lowered not in {"true", "false"}:
+                raise ValueError("expected true or false")
+            parsed = lowered == "true"
+        elif type_ == "json":
+            parsed = json.loads(value)
+        else:
+            parsed = kinds[type_](value)
+    except (ValueError, TypeError) as exc:
+        raise UserError("Metadata value does not match its declared type.", {"key": key, "type": type_, "value": value}) from exc
+    project = ctx_project(ctx)
+    data = read_entity(project, "alternatives", alt_id)
+    data.setdefault("meta", {})[key] = {"value": parsed, "type": type_, "source": source or None,
+                                         "recorded_at": local_iso_now()}
+    write_json(project.path("alternatives", f"{alt_id}.json"), data)
+    output(ctx, {"alternative": alt_id, "key": key, **data["meta"][key]})
 
 
 @app.command("tag")

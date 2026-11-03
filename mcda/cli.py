@@ -8,8 +8,8 @@ from typing import Any
 import typer
 from rich.console import Console
 
-from .commands import alt, analyze, crit, info, init, participant, perf, policy, session, thresholds, weights
-from .commands import assessment, agent, report, docs
+from .commands import alt, analyze, crit, info, init, participant, perf, policy, session, thresholds, weights, sensitivity
+from .commands import assessment, agent, report, docs, import_data, plot, explorer
 from .core.errors import McdaError
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
@@ -70,6 +70,10 @@ app.add_typer(session.app, name="session")
 app.add_typer(analyze.app, name="analyze")
 app.add_typer(assessment.app, name="assessment")
 app.add_typer(report.app, name="report")
+app.add_typer(sensitivity.app, name="sensitivity")
+app.add_typer(import_data.app, name="import")
+app.add_typer(plot.app, name="plot")
+app.add_typer(explorer.app, name="explorer")
 app.add_typer(docs.app, name="docs")
 
 

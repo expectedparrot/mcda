@@ -1430,6 +1430,51 @@ Sessions are administrative state, not a formal audit log.
 
 ---
 
+## Imports, sensitivity, and report assets
+
+CSV and JSON imports can seed a project, and alternative metadata keeps contextual facts
+separate from scored criteria:
+
+```bash
+mcda import alternatives --file products.csv
+mcda import performance --file scores.csv --participant facilitator
+mcda import weights --file weights.csv --participant facilitator
+mcda import project --file project_setup.json
+mcda alt set-meta product_a --key warranty_years --value 2 --type int --source Manufacturer
+mcda alt show product_a --include-meta
+```
+
+For weighted-sum results, export an interactive weight explorer or run a one-criterion
+sensitivity sweep. Matplotlib plots support rankings and contributions, sensitivity sweeps,
+and ELECTRE III outranking relations:
+
+```bash
+mcda sensitivity sweep --method weighted-sum --range 0,60,5
+mcda explorer export --output writeup/mcda_explorer.html --presets equal
+mcda plot ranking --analysis <analysis-id> --output plots/ranking.png --show-contributions
+mcda plot sensitivity --sweep .mcda/results/sensitivity_sweep.json --output plots/sensitivity.png
+mcda plot outranking --analysis <electre-analysis-id> --output plots/outranking.png
+```
+
+Epiq projects can be imported when the optional `epiq` package is installed. The criteria
+map associates Epiq question names with MCDA leaf criteria; answered numeric cells retain
+their Epiq claim and evidence references:
+
+```bash
+mcda import epiq --from-epiq products.sqlite --kind Product \
+  --criteria-map criteria_map.json --participant facilitator
+```
+
+Report skeletons support organizational, consumer-purchase, and technical-evaluation
+styles. MCDA provides the evidence and skeleton; the calling agent authors the narrative:
+
+```bash
+mcda report guide --style consumer-purchase
+mcda report template --style consumer-purchase
+```
+
+---
+
 ## Current Limitations
 
 Implemented:
@@ -1442,23 +1487,26 @@ Implemented:
 - weight records
 - threshold records
 - performance records and abstentions
+- supplementary alternative metadata
 - sessions
 - policy listing and setting
 - weighted-sum analysis
 - ELECTRE III analysis
-- latest-result candidate ranking
+- explicit primary-analysis selection and report handoff
+- EDSL assessment generation and complete Results ingestion
+- CSV, project JSON, and optional Epiq imports
+- weighted-sum sensitivity sweeps and interactive explorer exports
+- ranking, contribution, sensitivity, and outranking plots
+- report templates for organizational, consumer, and technical reports
 
 Planned:
 
-- CSV and JSON imports
-- report generation
 - briefing generation
-- sensitivity sweeps
 - richer human-readable tables
 - stricter all-issues-at-once validation
 - removal commands
 - more complete policy behavior
-- additional MCDA methods
+- additional MCDA methods, including ELECTRE family variants beyond ELECTRE III
 
 ---
 
@@ -1470,7 +1518,7 @@ Run tests:
 pytest -q
 ```
 
-The current test suite exercises the first vertical slice:
+The test suite covers CLI workflows and decision-analysis vertical slices, including:
 
 - project creation under `.mcda/`
 - ID validation

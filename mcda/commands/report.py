@@ -18,6 +18,19 @@ SECTIONS = [
     "Candidate ranking", "Reference-inclusive comparison", "Drivers, tradeoffs, and disagreements",
     "Robustness and uncertainty", "Limitations and next validation", "Appendix: audit trail",
 ]
+STYLE_SECTIONS = {
+    "organizational": SECTIONS,
+    "consumer-purchase": [
+        "Recommendation", "Why It Wins For You", "Full Ranking", "Runner-Up",
+        "What Others Think", "Sensitivity Analysis", "Your Preference Profile",
+        "Practical Notes", "Method",
+    ],
+    "technical-evaluation": [
+        "Decision and Scope", "Alternatives and Criteria", "Evidence and Provenance",
+        "Weighting Model", "Analysis Configuration", "Results and Contributions",
+        "Robustness and Sensitivity", "Limitations", "Reproduction Appendix",
+    ],
+}
 
 WRITING_RULES = [
     "Distinguish factual/direct inputs from EDSL-simulated judgments and preserve their provenance.",
@@ -27,6 +40,22 @@ WRITING_RULES = [
     "Treat reference alternatives as comparators, not recommendation candidates.",
     "Cite canonical artifact paths or stable record IDs for material claims.",
 ]
+STYLE_WRITING_RULES = {
+    "organizational": WRITING_RULES,
+    "consumer-purchase": [
+        "Lead with the recommendation and explain why it fits the reader's recorded preferences.",
+        "Address the reader directly and emphasize practical tradeoffs over method details.",
+        "Keep the method explanation brief and accessible to non-specialist readers.",
+        "Use review and market metadata only as contextual evidence, separate from MCDA scores.",
+        "Cite the sensitivity sweep when discussing weight robustness; do not invent crossovers.",
+        "Distinguish factual product inputs from elicited judgments and cite their provenance.",
+    ],
+    "technical-evaluation": [
+        *WRITING_RULES,
+        "Report analysis configuration and artifact paths so the ranking can be reproduced.",
+        "Separate ordinal ELECTRE relations from cardinal weighted-sum scores.",
+    ],
+}
 
 
 def _relative(project, path: Path) -> str:
@@ -36,7 +65,10 @@ def _relative(project, path: Path) -> str:
         return str(path)
 
 
-def build_guide(project) -> dict[str, Any]:
+def build_guide(project, style: str = "organizational") -> dict[str, Any]:
+    if style not in STYLE_SECTIONS:
+        from mcda.core.errors import UserError
+        raise UserError("Unknown report style.", {"style": style, "accepted": sorted(STYLE_SECTIONS)})
     meta_path = project.path("meta.json")
     meta = read_json(meta_path)
     alternatives = list_entities(project, "alternatives")
@@ -158,7 +190,23 @@ def build_guide(project) -> dict[str, Any]:
     next_steps = [item["next_step"] for item in blockers if item.get("next_step")]
     if not blockers:
         next_steps = ["Write writeup/report.md using this handoff and `mcda report template`."]
+    sweep_path = project.path("results", "sensitivity_sweep.json")
+    sensitivity = read_json(sweep_path) if sweep_path.exists() else None
+    sensitivity_summary = None
+    if sensitivity:
+        sensitivity_summary = {
+            "path": _relative(project, sweep_path), "sweep_type": sensitivity.get("sweep_type"),
+            "analysis_id": sensitivity.get("analysis_id"),
+            "baseline_winner": sensitivity.get("baseline_winner"),
+            "robustness_summary": sensitivity.get("robustness_summary"),
+            "criteria": {
+                key: {"crossover_points": item.get("crossover_points", []),
+                      "stability_interval": item.get("stability_interval")}
+                for key, item in sensitivity.get("criteria_sweeps", {}).items()
+            },
+        }
     return {
+        "style": style,
         "purpose": "Guidance for a calling coding agent that will write the final report.",
         "mcda_role": "MCDA records decision state, assessment artifacts, provenance, and analysis results. It does not write the final report.",
         "report_agent_role": "The calling agent interprets the evidence and authors the reader-facing narrative.",
@@ -180,6 +228,7 @@ def build_guide(project) -> dict[str, Any]:
                             "missing_cells": len(missing_cells), "source_counts": dict(sorted(source_counts.items())),
                             "assessment_record_counts": dict(sorted(assessment_counts.items()))},
             "assessments": assessment_summaries, "analyses": analysis_summaries,
+            "sensitivity_sweep": sensitivity_summary,
             "primary_selection": {"path": ".mcda/analysis_selections/", "events": len(primary_selections),
                                   "latest": primary_selections[-1][1] if primary_selections else None},
         },
@@ -199,7 +248,7 @@ def build_guide(project) -> dict[str, Any]:
                 if item["participant_specific"]
             ],
         },
-        "recommended_sections": SECTIONS, "writing_rules": WRITING_RULES,
+        "recommended_sections": STYLE_SECTIONS[style], "writing_rules": STYLE_WRITING_RULES[style],
         "study_layout": {
             "expected_context": "EP agent study directory under sessions/topic_<alias>/study_<letter>/",
             "report_assets": ["writeup/report.css", "writeup/report_header.tex", "writeup/fix-table-widths.lua",
@@ -211,20 +260,20 @@ def build_guide(project) -> dict[str, Any]:
 
 
 @app.command("guide")
-def guide(ctx: typer.Context) -> None:
-    data = build_guide(ctx_project(ctx))
+def guide(ctx: typer.Context, style: str = typer.Option("organizational", "--style")) -> None:
+    data = build_guide(ctx_project(ctx), style)
     output(ctx, data, warnings=data["warnings"], next_steps=data["next_steps"])
 
 
 @app.command("template")
-def template(ctx: typer.Context) -> None:
-    guide_data = build_guide(ctx_project(ctx))
+def template(ctx: typer.Context, style: str = typer.Option("organizational", "--style")) -> None:
+    guide_data = build_guide(ctx_project(ctx), style)
     current_path = guide_data["decision_handoff"]["canonical_analysis_path"] or "<complete an analysis>"
     lines = [
         "# <Decision title>", "", "<!-- Target: writeup/report.md -->", "",
         f"<!-- Canonical analysis: {current_path} -->", "",
     ]
-    for section in SECTIONS:
+    for section in guide_data["recommended_sections"]:
         lines.extend([f"## {section}", "", "<!-- Add evidence-backed content; cite MCDA artifact paths/IDs. -->", ""])
     output(ctx, {
         "target_file": guide_data["target_file"], "ready_for_report_agent": guide_data["ready_for_report_agent"],

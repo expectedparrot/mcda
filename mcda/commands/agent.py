@@ -86,7 +86,11 @@ def capabilities(ctx: typer.Context) -> None:
         "agent_first": True, "json_envelope_schema": "1.0",
         "edsl_boundary": "mcda generates Jobs and ingests Results; it never executes model calls",
         "commands": ["guide", "next", "assessment build", "assessment ingest", "analyze run",
-                     "report guide", "report template", "docs manual"],
+                     "analyze primary set", "sensitivity sweep", "explorer export", "plot ranking",
+                     "plot contributions", "plot sensitivity", "plot outranking",
+                     "alt set-meta", "import alternatives", "import performance", "import weights",
+                     "import project", "import epiq", "report guide",
+                     "report template", "docs manual"],
     }, next_steps=["mcda guide"])
 
 
