@@ -29,7 +29,7 @@ after each stage. Every successful command returns one stable envelope with
 
 ### EDSL assessments
 
-Planning a study with MCDA? Read the [workflow guide](docs/manual.md) before drafting the plan. It is available before installation.
+Run `mcda guide` for the workflow and `mcda next` in the project directory for the next step. The [workflow guide](docs/manual.md) is also available before installation.
 
 MCDA can elicit criterion performance estimates from participant agents while keeping
 model execution outside the package:
